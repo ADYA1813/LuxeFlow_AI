@@ -1,0 +1,13 @@
+# Python dependencies for LuxeFlow AI
+
+PySide6
+SQLAlchemy
+watchdog
+opencv-python
+Pillow
+python-dotenv
+requests
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2

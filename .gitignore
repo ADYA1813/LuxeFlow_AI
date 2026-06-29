@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# VS Code
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Cache
+cache/
+*.cache
+
+# Temporary Files
+temp/
+*.tmp
+
+# Environment Variables
+.env
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python Build
+build/
+dist/
+*.egg-info/
+
+# SQLite
+*.sqlite3
+
+# Secrets
+secrets.json
+credentials.json
