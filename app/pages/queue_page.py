@@ -1,5 +1,11 @@
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout
+"""
+LuxeFlow AI
+Queue Page
+"""
+
+from PySide6.QtWidgets import QWidget, QVBoxLayout
+
+from app.widgets.queue_widget import QueueWidget
 
 
 class QueuePage(QWidget):
@@ -7,28 +13,8 @@ class QueuePage(QWidget):
     def __init__(self):
         super().__init__()
 
-        layout = QVBoxLayout()
+        layout = QVBoxLayout(self)
 
-        title = QLabel("🎬 Queue Manager")
-        title.setAlignment(Qt.AlignCenter)
+        self.queue_widget = QueueWidget()
 
-        title.setStyleSheet("""
-            color:white;
-            font-size:28px;
-            font-weight:bold;
-        """)
-
-        subtitle = QLabel("No videos are currently waiting in the queue.")
-        subtitle.setAlignment(Qt.AlignCenter)
-
-        subtitle.setStyleSheet("""
-            color:lightgray;
-            font-size:16px;
-        """)
-
-        layout.addStretch()
-        layout.addWidget(title)
-        layout.addWidget(subtitle)
-        layout.addStretch()
-
-        self.setLayout(layout)
+        layout.addWidget(self.queue_widget)
