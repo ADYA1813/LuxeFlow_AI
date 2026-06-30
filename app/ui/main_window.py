@@ -5,20 +5,18 @@ Main Window
 
 import sys
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
-    QLabel,
-    QListWidget,
-    QMainWindow,
-    QStatusBar,
     QHBoxLayout,
-    QVBoxLayout,
-    QGridLayout,
+    QMainWindow,
     QWidget,
-    QFrame,
-    QStackedWidget,
 )
+
+from app.ui.theme import get_dark_theme
+from app.ui.menu_bar import create_menu
+from app.ui.status_bar import create_statusbar
+from app.ui.navigation import create_navigation
+from app.ui.stacked_pages import create_pages
 
 
 class MainWindow(QMainWindow):
@@ -29,158 +27,36 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("LuxeFlow AI")
         self.resize(1400, 850)
 
-        self.create_menu()
-        self.create_statusbar()
-        self.apply_theme()
+        # Theme
+        self.setStyleSheet(get_dark_theme())
 
-        # Main Widget
-        main_widget = QWidget()
+        # Menu
+        create_menu(self)
 
-        layout = QHBoxLayout()
+        # Status Bar
+        create_statusbar(self)
+
+        # Central Widget
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+
+        # Main Layout
+        layout = QHBoxLayout(central_widget)
 
         # Sidebar
-        sidebar = QListWidget()
+        sidebar = create_navigation()
 
-        sidebar.addItems([
-            "🏠 Dashboard",
-            "🎬 Queue",
-            "📤 Uploads",
-            "📊 Analytics",
-            "🤖 AI Assistant",
-            "⚙ Settings",
-            "📝 Logs"
-        ])
+        # Pages
+        pages = create_pages()
 
-        sidebar.setFixedWidth(230)
+        # Connect Navigation
+        sidebar.currentRowChanged.connect(
+            pages.setCurrentIndex
+        )
 
-        # Dashboard
-        dashboard = QWidget()
-
-        grid = QGridLayout()
-
-        grid.setSpacing(25)
-
-        grid.addWidget(self.create_card("Videos Ready", "12"), 0, 0)
-        grid.addWidget(self.create_card("Uploaded Today", "5"), 0, 1)
-        grid.addWidget(self.create_card("AI Status", "READY"), 1, 0)
-        grid.addWidget(self.create_card("YouTube", "OFFLINE"), 1, 1)
-
-        dashboard.setLayout(grid)
-
+        # Add Widgets
         layout.addWidget(sidebar)
-        layout.addWidget(dashboard)
-
-        main_widget.setLayout(layout)
-
-        self.setCentralWidget(main_widget)
-
-    def create_card(self, title, value):
-
-        card = QFrame()
-
-        card.setMinimumHeight(180)
-
-        layout = QVBoxLayout()
-
-        title_label = QLabel(title)
-        title_label.setAlignment(Qt.AlignCenter)
-
-        value_label = QLabel(value)
-        value_label.setAlignment(Qt.AlignCenter)
-
-        title_label.setStyleSheet("""
-            font-size:16px;
-            color:#cfcfcf;
-        """)
-
-        value_label.setStyleSheet("""
-            font-size:28px;
-            font-weight:bold;
-            color:white;
-        """)
-
-        layout.addStretch()
-
-        layout.addWidget(title_label)
-
-        layout.addWidget(value_label)
-
-        layout.addStretch()
-
-        card.setLayout(layout)
-
-        card.setStyleSheet("""
-            QFrame{
-                background:#2d2d30;
-                border-radius:12px;
-                border:1px solid #444;
-            }
-        """)
-
-        return card
-
-    def create_menu(self):
-
-        menu = self.menuBar()
-
-        menu.addMenu("File")
-        menu.addMenu("Edit")
-        menu.addMenu("View")
-        menu.addMenu("Tools")
-        menu.addMenu("Help")
-
-    def create_statusbar(self):
-
-        status = QStatusBar()
-
-        status.showMessage("Ready")
-
-        self.setStatusBar(status)
-
-    def apply_theme(self):
-
-        self.setStyleSheet("""
-
-        QMainWindow{
-            background:#1e1e1e;
-        }
-
-        QListWidget{
-            background:#252526;
-            color:white;
-            font-size:13pt;
-            border:none;
-            padding:8px;
-        }
-
-        QListWidget::item{
-            padding:12px;
-            border-radius:8px;
-        }
-
-        QListWidget::item:selected{
-            background:#0e639c;
-        }
-
-        QLabel{
-            color:white;
-        }
-
-        QMenuBar{
-            background:#2d2d30;
-            color:white;
-        }
-
-        QMenuBar::item:selected{
-            background:#0e639c;
-        }
-
-        QStatusBar{
-            background:#2d2d30;
-            color:white;
-        }
-
-        """)
+        layout.addWidget(pages)
 
 
 def run():
