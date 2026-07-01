@@ -1,5 +1,11 @@
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout
+"""
+LuxeFlow AI
+AI Page
+"""
+
+from PySide6.QtWidgets import QWidget, QVBoxLayout
+
+from app.widgets.ai_widget import AIWidget
 
 
 class AIPage(QWidget):
@@ -7,28 +13,8 @@ class AIPage(QWidget):
     def __init__(self):
         super().__init__()
 
-        layout = QVBoxLayout()
+        layout = QVBoxLayout(self)
 
-        title = QLabel("🤖 AI Assistant")
-        title.setAlignment(Qt.AlignCenter)
-
-        title.setStyleSheet("""
-            color:white;
-            font-size:28px;
-            font-weight:bold;
-        """)
-
-        subtitle = QLabel("AI tools will appear here.")
-        subtitle.setAlignment(Qt.AlignCenter)
-
-        subtitle.setStyleSheet("""
-            color:lightgray;
-            font-size:16px;
-        """)
-
-        layout.addStretch()
-        layout.addWidget(title)
-        layout.addWidget(subtitle)
-        layout.addStretch()
+        layout.addWidget(AIWidget())
 
         self.setLayout(layout)
