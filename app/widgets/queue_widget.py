@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.utils.video_utils import get_video_duration
+from app.services.queue_service import QueueService
 
 
 class QueueWidget(QWidget):
@@ -25,9 +26,10 @@ class QueueWidget(QWidget):
     def __init__(self):
         super().__init__()
 
+        self.queue_service = QueueService()
+
         layout = QVBoxLayout(self)
 
-        # Buttons
         button_layout = QHBoxLayout()
 
         self.add_btn = QPushButton("➕ Add Videos")
@@ -39,12 +41,12 @@ class QueueWidget(QWidget):
         button_layout.addWidget(self.clear_btn)
         button_layout.addStretch()
 
-        # Table
         self.table = QTableWidget()
 
-        self.table.setColumnCount(4)
+        self.table.setColumnCount(5)
 
         self.table.setHorizontalHeaderLabels([
+            "ID",
             "Filename",
             "Duration",
             "Status",
@@ -65,13 +67,43 @@ class QueueWidget(QWidget):
 
         self.table.verticalHeader().setVisible(False)
 
+        # Hide database ID from the user
+        self.table.setColumnHidden(0, True)
+
         layout.addLayout(button_layout)
         layout.addWidget(self.table)
 
-        # Button Connections
         self.add_btn.clicked.connect(self.add_videos)
         self.remove_btn.clicked.connect(self.remove_selected)
         self.clear_btn.clicked.connect(self.clear_queue)
+
+        self.load_queue()
+
+    def load_queue(self):
+
+        self.table.setRowCount(0)
+
+        videos = self.queue_service.get_all_videos()
+
+        for video in videos:
+
+            row = self.table.rowCount()
+            self.table.insertRow(row)
+
+            values = [
+                video["id"],
+                video["filename"],
+                video["duration"],
+                video["status"],
+                f'{video["progress"]}%'
+            ]
+
+            for column, value in enumerate(values):
+
+                item = QTableWidgetItem(str(value))
+                item.setTextAlignment(Qt.AlignCenter)
+
+                self.table.setItem(row, column, item)
 
     def add_videos(self):
 
@@ -82,30 +114,22 @@ class QueueWidget(QWidget):
             "Video Files (*.mp4 *.mov *.avi *.mkv)"
         )
 
+        if not files:
+            return
+
         for file in files:
 
             filename = os.path.basename(file)
 
-            # Read actual duration
             duration = get_video_duration(file)
 
-            row = self.table.rowCount()
-
-            self.table.insertRow(row)
-
-            values = [
+            self.queue_service.add_video(
                 filename,
-                duration,
-                "Waiting",
-                "0%"
-            ]
+                file,
+                duration
+            )
 
-            for column, value in enumerate(values):
-
-                item = QTableWidgetItem(str(value))
-                item.setTextAlignment(Qt.AlignCenter)
-
-                self.table.setItem(row, column, item)
+        self.load_queue()
 
     def remove_selected(self):
 
@@ -115,8 +139,17 @@ class QueueWidget(QWidget):
         )
 
         for row in rows:
-            self.table.removeRow(row)
+
+            video_id = int(
+                self.table.item(row, 0).text()
+            )
+
+            self.queue_service.delete_video(video_id)
+
+        self.load_queue()
 
     def clear_queue(self):
 
-        self.table.setRowCount(0)
+        self.queue_service.clear_queue()
+
+        self.load_queue()
