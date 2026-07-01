@@ -3,6 +3,8 @@ LuxeFlow AI
 Queue Widget
 """
 
+import os
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget,
@@ -12,7 +14,10 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QHeaderView,
+    QFileDialog,
 )
+
+from app.utils.video_utils import get_video_duration
 
 
 class QueueWidget(QWidget):
@@ -22,7 +27,7 @@ class QueueWidget(QWidget):
 
         layout = QVBoxLayout(self)
 
-        # Top Buttons
+        # Buttons
         button_layout = QHBoxLayout()
 
         self.add_btn = QPushButton("➕ Add Videos")
@@ -34,7 +39,7 @@ class QueueWidget(QWidget):
         button_layout.addWidget(self.clear_btn)
         button_layout.addStretch()
 
-        # Queue Table
+        # Table
         self.table = QTableWidget()
 
         self.table.setColumnCount(4)
@@ -43,7 +48,7 @@ class QueueWidget(QWidget):
             "Filename",
             "Duration",
             "Status",
-            "Progress",
+            "Progress"
         ])
 
         self.table.horizontalHeader().setSectionResizeMode(
@@ -63,23 +68,55 @@ class QueueWidget(QWidget):
         layout.addLayout(button_layout)
         layout.addWidget(self.table)
 
-        self.load_demo_data()
+        # Button Connections
+        self.add_btn.clicked.connect(self.add_videos)
+        self.remove_btn.clicked.connect(self.remove_selected)
+        self.clear_btn.clicked.connect(self.clear_queue)
 
-    def load_demo_data(self):
+    def add_videos(self):
 
-        demo = [
-            ("video_01.mp4", "00:18", "Waiting", "0%"),
-            ("video_02.mp4", "00:42", "Waiting", "0%"),
-            ("video_03.mp4", "01:10", "Waiting", "0%"),
-        ]
+        files, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Select Videos",
+            "",
+            "Video Files (*.mp4 *.mov *.avi *.mkv)"
+        )
 
-        self.table.setRowCount(len(demo))
+        for file in files:
 
-        for row, data in enumerate(demo):
+            filename = os.path.basename(file)
 
-            for column, value in enumerate(data):
+            # Read actual duration
+            duration = get_video_duration(file)
 
-                item = QTableWidgetItem(value)
+            row = self.table.rowCount()
+
+            self.table.insertRow(row)
+
+            values = [
+                filename,
+                duration,
+                "Waiting",
+                "0%"
+            ]
+
+            for column, value in enumerate(values):
+
+                item = QTableWidgetItem(str(value))
                 item.setTextAlignment(Qt.AlignCenter)
 
                 self.table.setItem(row, column, item)
+
+    def remove_selected(self):
+
+        rows = sorted(
+            {index.row() for index in self.table.selectedIndexes()},
+            reverse=True
+        )
+
+        for row in rows:
+            self.table.removeRow(row)
+
+    def clear_queue(self):
+
+        self.table.setRowCount(0)
