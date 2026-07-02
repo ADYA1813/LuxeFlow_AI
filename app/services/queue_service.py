@@ -29,34 +29,65 @@ class QueueService:
 
             duration TEXT NOT NULL,
 
+            filesize TEXT,
+
+            resolution TEXT,
+
+            title TEXT,
+
+            description TEXT,
+
+            hashtags TEXT,
+
+            privacy TEXT DEFAULT 'private',
+
             status TEXT NOT NULL,
 
-            progress INTEGER NOT NULL
+            progress INTEGER NOT NULL,
+
+            youtube_video_id TEXT,
+
+            video_url TEXT,
+
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+            uploaded_at TIMESTAMP
         )
         """)
 
         self.db.commit()
 
-    def add_video(self, filename, filepath, duration):
+    def add_video(self, video):
 
         cursor = self.db.cursor()
 
         cursor.execute(
             """
-            INSERT INTO queue
-            (
+            INSERT INTO queue(
                 filename,
                 filepath,
                 duration,
+                filesize,
+                resolution,
+                title,
+                description,
+                hashtags,
+                privacy,
                 status,
                 progress
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
-                filename,
-                filepath,
-                duration,
+                video["filename"],
+                video["filepath"],
+                video["duration"],
+                video["filesize"],
+                video["resolution"],
+                "",
+                "",
+                "",
+                "private",
                 "Waiting",
                 0
             )
@@ -74,6 +105,8 @@ class QueueService:
             filename,
             filepath,
             duration,
+            filesize,
+            resolution,
             status,
             progress
         FROM queue
@@ -87,7 +120,7 @@ class QueueService:
         cursor = self.db.cursor()
 
         cursor.execute(
-            "DELETE FROM queue WHERE id = ?",
+            "DELETE FROM queue WHERE id=?",
             (video_id,)
         )
 

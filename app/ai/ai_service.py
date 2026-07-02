@@ -3,7 +3,7 @@ LuxeFlow AI
 AI Service
 """
 
-from app.ai.gemini_provider import GeminiProvider
+from app.ai.gemini_client import GeminiClient
 from app.ai.prompt_builder import PromptBuilder
 
 
@@ -13,7 +13,7 @@ class AIService:
     """
 
     def __init__(self):
-        self.provider = GeminiProvider()
+        self.provider = GeminiClient()
 
     def generate_video_metadata(
         self,

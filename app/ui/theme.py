@@ -1,55 +1,117 @@
 """
 LuxeFlow AI
-Application Theme
+Professional Theme Engine
+Version 2.0
 """
 
+# -------------------------
+# Color Palette
+# -------------------------
+
+PRIMARY = "#7C3AED"          # Purple
+PRIMARY_HOVER = "#8B5CF6"
+
+ACCENT = "#A855F7"
+
+SUCCESS = "#22C55E"
+WARNING = "#F59E0B"
+ERROR = "#EF4444"
+
+BACKGROUND = "#0F172A"
+SURFACE = "#1E293B"
+CARD = "#273449"
+
+TEXT_PRIMARY = "#FFFFFF"
+TEXT_SECONDARY = "#CBD5E1"
+
+BORDER = "#334155"
+
+SIDEBAR = "#111827"
+
+# -------------------------
+# Global Style
+# -------------------------
 
 def get_dark_theme():
-    return """
 
-    QMainWindow{
-        background:#1e1e1e;
-    }
+    return f"""
 
-    QListWidget{
-        background:#252526;
-        color:white;
-        font-size:13pt;
+    QMainWindow {{
+        background:{BACKGROUND};
+    }}
+
+    QWidget {{
+        background:{BACKGROUND};
+        color:{TEXT_PRIMARY};
+        font-family:Segoe UI;
+        font-size:11pt;
+    }}
+
+    QListWidget {{
+        background:{SIDEBAR};
         border:none;
-        padding:8px;
-    }
-
-    QListWidget::item{
         padding:12px;
-        border-radius:8px;
-    }
+    }}
 
-    QListWidget::item:selected{
-        background:#0e639c;
-    }
+    QListWidget::item {{
+        padding:14px;
+        border-radius:10px;
+        margin:4px;
+    }}
 
-    QLabel{
+    QListWidget::item:selected {{
+        background:{PRIMARY};
+    }}
+
+    QLabel {{
+        color:{TEXT_PRIMARY};
+        background:transparent;
+    }}
+
+    QPushButton {{
+
+        background:{PRIMARY};
+
         color:white;
-    }
 
-    QMenuBar{
-        background:#2d2d30;
-        color:white;
-    }
+        border:none;
 
-    QMenuBar::item:selected{
-        background:#0e639c;
-    }
+        border-radius:10px;
 
-    QStatusBar{
-        background:#2d2d30;
-        color:white;
-    }
+        padding:10px;
 
-    QFrame{
-        background:#2d2d30;
-        border-radius:12px;
-        border:1px solid #444;
-    }
+        font-weight:bold;
+    }}
+
+    QPushButton:hover {{
+        background:{PRIMARY_HOVER};
+    }}
+
+    QFrame {{
+
+        background:{CARD};
+
+        border:1px solid {BORDER};
+
+        border-radius:16px;
+    }}
+
+    QStatusBar {{
+
+        background:{SURFACE};
+
+        color:{TEXT_PRIMARY};
+    }}
+
+    QMenuBar {{
+
+        background:{SURFACE};
+
+        color:{TEXT_PRIMARY};
+    }}
+
+    QMenuBar::item:selected {{
+        background:{PRIMARY};
+    }}
 
     """

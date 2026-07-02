@@ -3,8 +3,6 @@ LuxeFlow AI
 Queue Widget
 """
 
-import os
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget,
@@ -17,7 +15,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
 )
 
-from app.utils.video_utils import get_video_duration
+from app.utils.video_utils import get_video_info
 from app.services.queue_service import QueueService
 
 
@@ -30,6 +28,8 @@ class QueueWidget(QWidget):
 
         layout = QVBoxLayout(self)
 
+        # ---------------- Buttons ---------------- #
+
         button_layout = QHBoxLayout()
 
         self.add_btn = QPushButton("➕ Add Videos")
@@ -40,6 +40,8 @@ class QueueWidget(QWidget):
         button_layout.addWidget(self.remove_btn)
         button_layout.addWidget(self.clear_btn)
         button_layout.addStretch()
+
+        # ---------------- Table ---------------- #
 
         self.table = QTableWidget()
 
@@ -67,15 +69,20 @@ class QueueWidget(QWidget):
 
         self.table.verticalHeader().setVisible(False)
 
-        # Hide database ID from the user
         self.table.setColumnHidden(0, True)
+
+        # ---------------- Layout ---------------- #
 
         layout.addLayout(button_layout)
         layout.addWidget(self.table)
 
+        # ---------------- Signals ---------------- #
+
         self.add_btn.clicked.connect(self.add_videos)
         self.remove_btn.clicked.connect(self.remove_selected)
         self.clear_btn.clicked.connect(self.clear_queue)
+
+        # ---------------- Load Existing Queue ---------------- #
 
         self.load_queue()
 
@@ -107,6 +114,8 @@ class QueueWidget(QWidget):
 
     def add_videos(self):
 
+        print("\n========== ADD VIDEOS ==========")
+
         files, _ = QFileDialog.getOpenFileNames(
             self,
             "Select Videos",
@@ -114,22 +123,28 @@ class QueueWidget(QWidget):
             "Video Files (*.mp4 *.mov *.avi *.mkv)"
         )
 
+        print("Selected:", files)
+
         if not files:
+            print("No files selected.")
             return
 
         for file in files:
 
-            filename = os.path.basename(file)
+            print("\nReading:", file)
 
-            duration = get_video_duration(file)
+            video = get_video_info(file)
 
-            self.queue_service.add_video(
-                filename,
-                file,
-                duration
-            )
+            print("Video Info:")
+            print(video)
+
+            self.queue_service.add_video(video)
+
+            print("Saved to database.")
 
         self.load_queue()
+
+        print("Queue refreshed.")
 
     def remove_selected(self):
 

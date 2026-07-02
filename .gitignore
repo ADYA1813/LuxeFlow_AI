@@ -41,5 +41,11 @@ dist/
 *.sqlite3
 
 # Secrets
-secrets.json
+.env
+client_secret.json
+token.json
 credentials.json
+secrets.json
+
+# Database
+app/database/*.db
