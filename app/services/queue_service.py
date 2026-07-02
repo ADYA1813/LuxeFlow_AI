@@ -133,3 +133,50 @@ class QueueService:
         cursor.execute("DELETE FROM queue")
 
         self.db.commit()
+
+    def update_metadata(
+        self,
+        video_id,
+        title,
+        description,
+        hashtags,
+        privacy="private"
+    ):
+
+        cursor = self.db.cursor()
+
+        cursor.execute(
+            """
+            UPDATE queue
+            SET
+                title=?,
+                description=?,
+                hashtags=?,
+                privacy=?
+            WHERE id=?
+            """,
+            (
+                title,
+                description,
+                hashtags,
+                privacy,
+                video_id
+            )
+        )
+
+        self.db.commit()
+
+    def get_video(self, video_id):
+
+        cursor = self.db.cursor()
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM queue
+            WHERE id=?
+            """,
+            (video_id,)
+        )
+
+        return cursor.fetchone()
