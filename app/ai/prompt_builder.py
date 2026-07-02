@@ -5,27 +5,14 @@ Prompt Builder
 
 
 class PromptBuilder:
-    """
-    Builds prompts for Gemini AI.
-    """
 
     @staticmethod
-    def build_video_prompt(
-        topic: str,
-        audience: str = "",
-        tone: str = ""
-    ) -> str:
+    def build(topic: str, audience: str, tone: str) -> str:
 
         return f"""
-You are an expert YouTube SEO strategist.
+You are a professional YouTube SEO expert.
 
-Generate professional YouTube content.
-
-Requirements:
-
-1. Create ONE catchy YouTube title.
-2. Create an SEO optimized description.
-3. Generate exactly 15 hashtags.
+Generate a YouTube package.
 
 Topic:
 {topic}
@@ -36,14 +23,13 @@ Audience:
 Tone:
 {tone}
 
-Return ONLY in this format:
+Return ONLY valid JSON.
 
-TITLE:
-...
+Example:
 
-DESCRIPTION:
-...
-
-HASHTAGS:
-...
+{{
+"title":"...",
+"description":"...",
+"hashtags":"..."
+}}
 """

@@ -1,44 +1,49 @@
 """
 LuxeFlow AI
-AI Content Generator
+AI Content Service
 """
 
-from openai import OpenAI
-import os
+import json
+
+from app.ai.prompt_builder import PromptBuilder
+from app.ai.gemini_client import GeminiClient
 
 
 class AIService:
 
     def __init__(self):
 
-        self.client = OpenAI(
-            api_key=os.getenv("OPENAI_API_KEY")
+        self.client = GeminiClient()
+
+    def generate_metadata(
+        self,
+        topic: str,
+        audience: str,
+        tone: str
+    ) -> dict:
+
+        prompt = PromptBuilder.build(
+            topic,
+            audience,
+            tone
         )
 
-    def generate_metadata(self, topic, audience, tone):
+        response = self.client.generate_content(prompt)
 
-        prompt = f"""
-Generate YouTube metadata.
+        text = response["raw"].strip()
 
-Topic: {topic}
-Audience: {audience}
-Tone: {tone}
+        # Gemini sometimes wraps JSON inside ```json blocks
+        text = text.replace("```json", "")
+        text = text.replace("```", "")
+        text = text.strip()
 
-Return:
+        try:
+            return json.loads(text)
 
-Title:
-Description:
-Hashtags:
-"""
+        except Exception:
 
-        response = self.client.chat.completions.create(
-            model="gpt-4.1-mini",
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        )
-
-        return response.choices[0].message.content
+            return {
+                "title": "",
+                "description": text,
+                "hashtags": ""
+            }

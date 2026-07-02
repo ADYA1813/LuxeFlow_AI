@@ -18,12 +18,19 @@ class GeminiClient:
 
         self.model = "gemini-2.5-flash"
 
-    def generate_content(self, topic: str) -> dict:
+    def generate_content(self, prompt: str) -> dict:
+
+        print("\n========== GEMINI ==========")
+        print("Sending request...")
+        print(prompt[:200])
 
         response = self.client.models.generate_content(
             model=self.model,
-            contents=topic
+            contents=prompt
         )
+
+        print("Response received.")
+        print(response.text)
 
         return {
             "raw": response.text

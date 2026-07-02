@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
-from app.ai.ai_service import AIService
+from app.workers.ai_worker import AIWorker
 
 
 class AIWidget(QWidget):
@@ -23,13 +23,11 @@ class AIWidget(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.ai_service = AIService()
-
         layout = QVBoxLayout(self)
 
-        # --------------------------
+        # --------------------------------
         # Title
-        # --------------------------
+        # --------------------------------
 
         title = QLabel("🤖 AI Assistant")
 
@@ -41,9 +39,9 @@ class AIWidget(QWidget):
 
         layout.addWidget(title)
 
-        # --------------------------
+        # --------------------------------
         # Topic
-        # --------------------------
+        # --------------------------------
 
         layout.addWidget(QLabel("Topic"))
 
@@ -55,9 +53,9 @@ class AIWidget(QWidget):
 
         layout.addWidget(self.topic_input)
 
-        # --------------------------
+        # --------------------------------
         # Audience
-        # --------------------------
+        # --------------------------------
 
         layout.addWidget(QLabel("Audience"))
 
@@ -69,9 +67,9 @@ class AIWidget(QWidget):
 
         layout.addWidget(self.audience_input)
 
-        # --------------------------
+        # --------------------------------
         # Tone
-        # --------------------------
+        # --------------------------------
 
         layout.addWidget(QLabel("Tone"))
 
@@ -87,13 +85,15 @@ class AIWidget(QWidget):
 
         layout.addWidget(self.tone_box)
 
-        # --------------------------
+        # --------------------------------
         # Generate Button
-        # --------------------------
+        # --------------------------------
 
         button_layout = QHBoxLayout()
 
-        self.generate_btn = QPushButton("🚀 Generate AI Content")
+        self.generate_btn = QPushButton(
+            "🚀 Generate AI Content"
+        )
 
         self.generate_btn.clicked.connect(
             self.generate_content
@@ -103,30 +103,45 @@ class AIWidget(QWidget):
 
         layout.addLayout(button_layout)
 
-        # --------------------------
-        # Results
-        # --------------------------
+        # --------------------------------
+        # Title Output
+        # --------------------------------
 
         layout.addWidget(QLabel("Title"))
 
         self.title_output = QTextEdit()
+
         self.title_output.setReadOnly(True)
 
         layout.addWidget(self.title_output)
 
+        # --------------------------------
+        # Description Output
+        # --------------------------------
+
         layout.addWidget(QLabel("Description"))
 
         self.description_output = QTextEdit()
+
         self.description_output.setReadOnly(True)
 
         layout.addWidget(self.description_output)
 
+        # --------------------------------
+        # Hashtags Output
+        # --------------------------------
+
         layout.addWidget(QLabel("Hashtags"))
 
         self.hashtags_output = QTextEdit()
+
         self.hashtags_output.setReadOnly(True)
 
         layout.addWidget(self.hashtags_output)
+
+    # ====================================================
+    # Generate
+    # ====================================================
 
     def generate_content(self):
 
@@ -142,38 +157,84 @@ class AIWidget(QWidget):
 
             return
 
-        try:
+        self.generate_btn.setEnabled(False)
 
-            result = self.ai_service.generate_video_metadata(
+        self.generate_btn.setText(
+            "Generating..."
+        )
 
-                topic=topic,
+        self.worker = AIWorker(
 
-                audience=self.audience_input.text(),
+            topic,
 
-                tone=self.tone_box.currentText()
+            self.audience_input.text(),
 
-            )
+            self.tone_box.currentText()
 
-            self.title_output.setPlainText(
-                result["title"]
-            )
+        )
 
-            self.description_output.setPlainText(
-                result["description"]
-            )
+        self.worker.finished.connect(
+            self.on_ai_finished
+        )
 
-            self.hashtags_output.setPlainText(
-                result["hashtags"]
-            )
+        self.worker.error.connect(
+            self.on_ai_error
+        )
 
-        except Exception as e:
+        self.worker.start()
 
-            QMessageBox.critical(
+    # ====================================================
+    # Success
+    # ====================================================
 
-                self,
+    def on_ai_finished(self, result):
 
-                "AI Error",
+        self.title_output.setPlainText(
 
-                str(e)
+            result["title"]
 
-            )
+        )
+
+        self.description_output.setPlainText(
+
+            result["description"]
+
+        )
+
+        self.hashtags_output.setPlainText(
+
+            result["hashtags"]
+
+        )
+
+        self.generate_btn.setEnabled(True)
+
+        self.generate_btn.setText(
+
+            "🚀 Generate AI Content"
+
+        )
+
+    # ====================================================
+    # Error
+    # ====================================================
+
+    def on_ai_error(self, message):
+
+        QMessageBox.critical(
+
+            self,
+
+            "AI Error",
+
+            message
+
+        )
+
+        self.generate_btn.setEnabled(True)
+
+        self.generate_btn.setText(
+
+            "🚀 Generate AI Content"
+
+        )

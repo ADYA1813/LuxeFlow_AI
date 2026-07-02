@@ -3,6 +3,8 @@ LuxeFlow AI
 AI Service
 """
 
+import json
+
 from app.ai.gemini_client import GeminiClient
 from app.ai.prompt_builder import PromptBuilder
 
@@ -21,58 +23,46 @@ class AIService:
         audience: str = "",
         tone: str = ""
     ) -> dict:
-        """
-        Generate YouTube metadata.
-        """
 
-        prompt = PromptBuilder.build_video_prompt(
+        prompt = PromptBuilder.build(
             topic=topic,
             audience=audience,
             tone=tone
         )
 
-        response = self.provider.generate_content(
-            topic=prompt
-        )
+        print("Calling Gemini...")
 
-        text = response["raw"]
+        response = self.provider.generate_content(prompt)
 
-        title = ""
-        description = ""
-        hashtags = ""
+        print("Gemini finished.")
 
-        current_section = None
+        text = response["raw"].strip()
 
-        for line in text.splitlines():
+        # Remove markdown code fences if Gemini returns them
+        text = text.replace("```json", "")
+        text = text.replace("```", "")
+        text = text.strip()
 
-            line = line.strip()
+        print("\n========== CLEANED RESPONSE ==========")
+        print(text)
 
-            if line.upper().startswith("TITLE"):
-                current_section = "title"
-                continue
+        try:
 
-            elif line.upper().startswith("DESCRIPTION"):
-                current_section = "description"
-                continue
+            data = json.loads(text)
 
-            elif line.upper().startswith("HASHTAGS"):
-                current_section = "hashtags"
-                continue
+            return {
+                "title": data.get("title", ""),
+                "description": data.get("description", ""),
+                "hashtags": data.get("hashtags", "")
+            }
 
-            if not line:
-                continue
+        except Exception as e:
 
-            if current_section == "title":
-                title += line + " "
+            print("\nJSON PARSE ERROR")
+            print(e)
 
-            elif current_section == "description":
-                description += line + "\n"
-
-            elif current_section == "hashtags":
-                hashtags += line + " "
-
-        return {
-            "title": title.strip(),
-            "description": description.strip(),
-            "hashtags": hashtags.strip()
-        }
+            return {
+                "title": "",
+                "description": text,
+                "hashtags": ""
+            }
