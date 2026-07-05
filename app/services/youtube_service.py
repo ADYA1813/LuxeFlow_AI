@@ -4,6 +4,7 @@ YouTube Service
 """
 
 from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
 
 from app.services.youtube_auth_service import YouTubeAuthService
 
@@ -22,41 +23,89 @@ class YouTubeService:
             credentials=credentials
         )
 
-    def get_channel_information(self):
+    def upload_video(self, video):
 
-        request = self.youtube.channels().list(
-            part="snippet,statistics",
-            mine=True
+        """
+        Upload a video to YouTube.
+
+        Parameters
+        ----------
+        video : dict
+            QueueService video row.
+
+        Returns
+        -------
+        dict
+            {
+                "video_id": "...",
+                "video_url": "https://youtu.be/..."
+            }
+        """
+
+        body = {
+            "snippet": {
+                "title": video["title"] or video["filename"],
+                "description": (
+                    (video["description"] or "")
+                    + "\n\n"
+                    + (video["hashtags"] or "")
+                ),
+            },
+            "status": {
+                "privacyStatus": video["privacy"] or "private"
+            }
+        }
+
+        media = MediaFileUpload(
+            video["filepath"],
+            resumable=True
         )
 
-        response = request.execute()
+        request = self.youtube.videos().insert(
+            part="snippet,status",
+            body=body,
+            media_body=media
+        )
 
-        if not response["items"]:
-            raise Exception("No YouTube channel found.")
+        response = None
 
-        channel = response["items"][0]
+        while response is None:
+
+            _, response = request.next_chunk()
+
+        video_id = response["id"]
 
         return {
+            "video_id": video_id,
+            "video_url": f"https://youtu.be/{video_id}"
+        } 
+    def get_channel_information(self):
 
-            "title": channel["snippet"]["title"],
+        response = self.youtube.channels().list(
+        part="snippet,statistics",
+        mine=True
+        ).execute()
 
-            "channel_id": channel["id"],
+        items = response.get("items", [])
 
-            "subscribers": channel["statistics"].get(
-                "subscriberCount",
-                "Hidden"
-            ),
+        if not items:
+            raise Exception("No YouTube channel found.")
 
-            "videos": channel["statistics"].get(
-                "videoCount",
-                "0"
-            ),
+        channel = items[0]
 
-            "views": channel["statistics"].get(
-                "viewCount",
-                "0"
-            ),
-
-            "thumbnail": channel["snippet"]["thumbnails"]["default"]["url"]
-
-        }
+        return {
+        "title": channel["snippet"]["title"],
+        "channel_id": channel["id"],
+        "subscribers": channel["statistics"].get(
+            "subscriberCount",
+            "Hidden"
+        ),
+        "videos": channel["statistics"].get(
+            "videoCount",
+            "0"
+        ),
+        "views": channel["statistics"].get(
+            "viewCount",
+            "0"
+        ),
+    }
