@@ -41,22 +41,26 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
 
         # Main Layout
+        # Main Layout
         layout = QHBoxLayout(central_widget)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
 
         # Sidebar
+        # Sidebar
         sidebar = create_navigation()
+        sidebar.setMinimumWidth(260)
+        sidebar.setMaximumWidth(260)
 
         # Pages
         pages = create_pages()
 
-        # Connect Navigation
-        sidebar.currentRowChanged.connect(
-            pages.setCurrentIndex
-        )
-
         # Add Widgets
         layout.addWidget(sidebar)
-        layout.addWidget(pages)
+        layout.addWidget(pages, 1)
+
+        layout.setStretch(0, 0)
+        layout.setStretch(1, 1)
 
 
 def run():

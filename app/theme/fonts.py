@@ -1,0 +1,9 @@
+"""
+Typography
+"""
+
+PAGE_TITLE = 30
+SECTION_TITLE = 22
+CARD_TITLE = 16
+BODY = 14
+SMALL = 12

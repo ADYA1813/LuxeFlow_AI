@@ -71,45 +71,13 @@ class SettingsPage(QWidget):
 
     def load_account(self):
 
-        try:
+        self.status.setText("⚪ YouTube check disabled")
 
-            self.service = YouTubeService()
-
-            info = self.service.get_channel_information()
-
-            self.status.setText(
-                "🟢 Connected to YouTube"
-            )
-
-            self.channel.setText(
-                f"Channel : {info['title']}"
-            )
-
-            self.channel_id.setText(
-                f"Channel ID : {info['channel_id']}"
-            )
-
-            self.subscribers.setText(
-                f"Subscribers : {info['subscribers']}"
-            )
-
-            self.videos.setText(
-                f"Videos : {info['videos']}"
-            )
-
-            self.views.setText(
-                f"Views : {info['views']}"
-            )
-
-        except Exception as e:
-
-            self.status.setText("🔴 Not Connected")
-
-            QMessageBox.warning(
-                self,
-                "YouTube",
-                str(e)
-            )
+        self.channel.setText("")
+        self.channel_id.setText("")
+        self.subscribers.setText("")
+        self.videos.setText("")
+        self.views.setText("")
 
     def logout(self):
 

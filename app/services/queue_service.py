@@ -107,8 +107,15 @@ class QueueService:
             duration,
             filesize,
             resolution,
+            title,
+            description,
+            hashtags,
+            privacy,
             status,
-            progress
+            progress,
+            youtube_video_id,
+            video_url,
+            uploaded_at
         FROM queue
         ORDER BY id
         """)

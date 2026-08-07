@@ -1,64 +1,71 @@
-from PySide6.QtCore import Qt
+"""
+LuxeFlow AI
+Dashboard Page
+"""
+
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
-    QGridLayout,
     QVBoxLayout,
-    QFrame,
 )
 
+from app.widgets.dashboard_header import DashboardHeader
+from app.widgets.dashboard_top import DashboardTop
+from app.widgets.dashboard_bottom import DashboardBottom
 
 class DashboardPage(QWidget):
 
     def __init__(self):
+
         super().__init__()
 
-        layout = QGridLayout()
-        layout.setSpacing(25)
+        # Live refresh timer
 
-        layout.addWidget(self.create_card("Videos Ready", "12"), 0, 0)
-        layout.addWidget(self.create_card("Uploaded Today", "5"), 0, 1)
-        layout.addWidget(self.create_card("AI Status", "READY"), 1, 0)
-        layout.addWidget(self.create_card("YouTube", "OFFLINE"), 1, 1)
+        self.timer = QTimer(self)
 
-        self.setLayout(layout)
+        self.timer.timeout.connect(self.refresh)
 
-    def create_card(self, title, value):
+        # self.timer.start(3000)      # Refresh every 3 seconds
 
-        card = QFrame()
+        layout = QVBoxLayout(self)
 
-        card.setMinimumHeight(180)
+        layout.setContentsMargins(25, 25, 25, 25)
 
-        card.setStyleSheet("""
-            QFrame{
-                background:#2d2d30;
-                border-radius:12px;
-                border:1px solid #444;
-            }
-        """)
+        layout.setSpacing(20)
 
-        layout = QVBoxLayout()
+        # ---------------------------------------
+        # Header
+        # ---------------------------------------
 
-        title_label = QLabel(title)
-        title_label.setAlignment(Qt.AlignCenter)
-        title_label.setStyleSheet("""
-            color:#cfcfcf;
-            font-size:16px;
-        """)
+        self.header = DashboardHeader()
 
-        value_label = QLabel(value)
-        value_label.setAlignment(Qt.AlignCenter)
-        value_label.setStyleSheet("""
-            color:white;
-            font-size:28px;
-            font-weight:bold;
-        """)
+        layout.addWidget(self.header)
+
+        # ---------------------------------------
+        # Top Section
+        # ---------------------------------------
+
+        self.top = DashboardTop()
+
+        layout.addWidget(self.top)
+
+        # ---------------------------------------
+        # Bottom Section
+        # ---------------------------------------
+
+        self.bottom = DashboardBottom()
+
+        layout.addWidget(self.bottom)
 
         layout.addStretch()
-        layout.addWidget(title_label)
-        layout.addWidget(value_label)
-        layout.addStretch()
 
-        card.setLayout(layout)
+    # --------------------------------------------------
+    # Refresh Dashboard
+    # --------------------------------------------------
 
-        return card
+    def refresh(self):
+
+        self.top.statistics.refresh()
+
+        self.bottom.recent_uploads.refresh()

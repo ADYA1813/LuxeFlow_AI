@@ -1,0 +1,28 @@
+"""
+LuxeFlow AI
+Global Color Palette
+"""
+
+# Backgrounds
+WINDOW_BG = "#1F2937"
+CARD_BG = "#2F3B52"
+SIDEBAR_BG = "#273247"
+
+# Primary
+PRIMARY = "#7C3AED"
+PRIMARY_HOVER = "#8B5CF6"
+PRIMARY_PRESSED = "#6D28D9"
+
+# Text
+TEXT_PRIMARY = "#FFFFFF"
+TEXT_SECONDARY = "#C9D1D9"
+TEXT_MUTED = "#9CA3AF"
+
+# Borders
+BORDER = "#46546E"
+
+# Status
+SUCCESS = "#22C55E"
+WARNING = "#F59E0B"
+ERROR = "#EF4444"
+INFO = "#3B82F6"

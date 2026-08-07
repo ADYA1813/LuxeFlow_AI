@@ -50,7 +50,7 @@ class QueueWidget(QWidget):
 
         self.table = QTableWidget()
 
-        self.table.setColumnCount(5)
+        self.table.setColumnCount(6)
 
         self.table.setHorizontalHeaderLabels(
             [
@@ -59,6 +59,7 @@ class QueueWidget(QWidget):
                 "Duration",
                 "Status",
                 "Progress",
+                "YouTube ID"
             ]
         )
 
@@ -130,7 +131,9 @@ class QueueWidget(QWidget):
 
                 video["status"],
 
-                f'{video["progress"]}%'
+                f'{video["progress"]}%',
+
+                "-"
             ]
 
             for column, value in enumerate(values):
