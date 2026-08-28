@@ -41,26 +41,28 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
 
         # Main Layout
-        # Main Layout
         layout = QHBoxLayout(central_widget)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Sidebar
-        # Sidebar
-        sidebar = create_navigation()
-        sidebar.setMinimumWidth(260)
-        sidebar.setMaximumWidth(260)
+        # Navigation
+        self.sidebar = create_navigation()
 
         # Pages
-        pages = create_pages()
+        self.pages = create_pages()
 
-        # Add Widgets
-        layout.addWidget(sidebar)
-        layout.addWidget(pages, 1)
+        # Navigation → Pages
+        self.sidebar.itemClicked.connect(self.navigate_to_page)
 
-        layout.setStretch(0, 0)
-        layout.setStretch(1, 1)
+        # Layout
+        layout.addWidget(self.sidebar)
+        layout.addWidget(self.pages, 1)
+
+    def navigate_to_page(self, item):
+        index = self.sidebar.row(item)
+
+        if 0 <= index < self.pages.count():
+            self.pages.setCurrentIndex(index)
 
 
 def run():

@@ -18,6 +18,8 @@ def create_pages():
 
     pages = QStackedWidget()
 
+    pages.setObjectName("MainPages")
+
     pages.addWidget(DashboardPage())
     pages.addWidget(QueuePage())
     pages.addWidget(UploadsPage())
@@ -25,5 +27,7 @@ def create_pages():
     pages.addWidget(AIPage())
     pages.addWidget(SettingsPage())
     pages.addWidget(LogsPage())
+
+    pages.setCurrentIndex(0)
 
     return pages

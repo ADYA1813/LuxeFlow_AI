@@ -26,17 +26,28 @@ class SettingsPage(QWidget):
 
         layout = QVBoxLayout(self)
 
+        # -------------------------
+        # Title
+        # -------------------------
+
         title = QLabel("⚙ Settings")
+
         title.setAlignment(Qt.AlignCenter)
+
         title.setStyleSheet("""
-            font-size:28px;
-            font-weight:bold;
-            color:white;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
         """)
 
         layout.addWidget(title)
 
+        # -------------------------
+        # YouTube Status
+        # -------------------------
+
         self.status = QLabel("Loading...")
+
         self.channel = QLabel("")
         self.channel_id = QLabel("")
         self.subscribers = QLabel("")
@@ -52,26 +63,61 @@ class SettingsPage(QWidget):
             self.views,
         ]:
             label.setStyleSheet("""
-                color:white;
-                font-size:16px;
+                color: white;
+                font-size: 16px;
             """)
+
             layout.addWidget(label)
 
-        self.logout_btn = QPushButton("🚪 Logout")
+        # -------------------------
+        # Refresh Button
+        # -------------------------
+
+        self.refresh_btn = QPushButton(
+            "🔄 Refresh YouTube"
+        )
+
+        self.refresh_btn.clicked.connect(
+            self.load_account
+        )
+
+        layout.addWidget(
+            self.refresh_btn
+        )
+
+        # -------------------------
+        # Logout Button
+        # -------------------------
+
+        self.logout_btn = QPushButton(
+            "🚪 Logout"
+        )
 
         self.logout_btn.clicked.connect(
             self.logout
         )
 
-        layout.addWidget(self.logout_btn)
+        layout.addWidget(
+            self.logout_btn
+        )
 
         layout.addStretch()
 
+        # -------------------------
+        # Load Account
+        # -------------------------
+
         self.load_account()
+
+    # ==================================================
+    # LOAD YOUTUBE ACCOUNT
+    # ==================================================
 
     def load_account(self):
 
-        self.status.setText("⚪ YouTube check disabled")
+        self.status.setText(
+            "🟡 Checking YouTube..."
+        )
 
         self.channel.setText("")
         self.channel_id.setText("")
@@ -79,23 +125,86 @@ class SettingsPage(QWidget):
         self.videos.setText("")
         self.views.setText("")
 
+        self.refresh_btn.setEnabled(False)
+
+        try:
+
+            self.service = YouTubeService()
+
+            info = (
+                self.service
+                .get_channel_information()
+            )
+
+            self.status.setText(
+                "🟢 Connected to YouTube"
+            )
+
+            self.channel.setText(
+                f"Channel : {info['title']}"
+            )
+
+            self.channel_id.setText(
+                f"Channel ID : {info['channel_id']}"
+            )
+
+            self.subscribers.setText(
+                f"Subscribers : {info['subscribers']}"
+            )
+
+            self.videos.setText(
+                f"Videos : {info['videos']}"
+            )
+
+            self.views.setText(
+                f"Views : {info['views']}"
+            )
+
+        except Exception as e:
+
+            self.status.setText(
+                "🔴 Not Connected to YouTube"
+            )
+
+            QMessageBox.warning(
+                self,
+                "YouTube Connection",
+                f"Could not connect to YouTube.\n\n{e}"
+            )
+
+        finally:
+
+            self.refresh_btn.setEnabled(True)
+
+    # ==================================================
+    # LOGOUT
+    # ==================================================
+
     def logout(self):
 
         token = Path("token.json")
 
         if token.exists():
 
-            token.unlink()
+            try:
 
-            QMessageBox.information(
+                token.unlink()
 
-                self,
+                QMessageBox.information(
+                    self,
+                    "Logout",
+                    "Logged out successfully."
+                )
 
-                "Logout",
+            except Exception as e:
 
-                "Logged out successfully."
+                QMessageBox.warning(
+                    self,
+                    "Logout Error",
+                    f"Could not remove YouTube credentials.\n\n{e}"
+                )
 
-            )
+                return
 
             self.status.setText(
                 "🔴 Not Connected"
@@ -110,11 +219,7 @@ class SettingsPage(QWidget):
         else:
 
             QMessageBox.information(
-
                 self,
-
                 "Logout",
-
                 "Already logged out."
-
             )
