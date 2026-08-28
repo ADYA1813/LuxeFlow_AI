@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 from app.utils.video_utils import get_video_info
 from app.services.queue_service import QueueService
 from app.widgets.metadata_dialog import MetadataDialog
+from app.logger.logger import logger
 
 
 class QueueWidget(QWidget):
@@ -105,6 +106,8 @@ class QueueWidget(QWidget):
 
         self.load_queue()
 
+        logger.info("Queue Manager initialized")
+
     # =====================================================
     # Queue Loader
     # =====================================================
@@ -122,17 +125,11 @@ class QueueWidget(QWidget):
             self.table.insertRow(row)
 
             values = [
-
                 video["id"],
-
                 video["filename"],
-
                 video["duration"],
-
                 video["status"],
-
                 f'{video["progress"]}%',
-
                 "-"
             ]
 
@@ -140,13 +137,20 @@ class QueueWidget(QWidget):
 
                 item = QTableWidgetItem(str(value))
 
-                item.setTextAlignment(Qt.AlignCenter)
+                item.setTextAlignment(
+                    Qt.AlignCenter
+                )
 
                 self.table.setItem(
                     row,
                     column,
                     item
                 )
+
+        logger.info(
+            "Queue: Loaded %d video(s)",
+            len(videos)
+        )
 
     # =====================================================
     # Add Videos
@@ -155,30 +159,55 @@ class QueueWidget(QWidget):
     def add_videos(self):
 
         files, _ = QFileDialog.getOpenFileNames(
-
             self,
-
             "Select Videos",
-
             "",
-
             "Video Files (*.mp4 *.mov *.avi *.mkv)"
         )
 
         if not files:
+
+            logger.info(
+                "Queue: Add Videos cancelled"
+            )
+
             return
+
+        logger.info(
+            "Queue: Adding %d video(s)",
+            len(files)
+        )
+
+        added_count = 0
 
         for file in files:
 
-            print("\nReading:", file)
+            try:
 
-            video = get_video_info(file)
+                video = get_video_info(file)
 
-            print(video)
+                self.queue_service.add_video(video)
 
-            self.queue_service.add_video(video)
+                added_count += 1
+
+                logger.info(
+                    "Queue: Added video '%s'",
+                    video["filename"]
+                )
+
+            except Exception:
+
+                logger.exception(
+                    "Queue: Failed to add video '%s'",
+                    file
+                )
 
         self.load_queue()
+
+        logger.info(
+            "Queue: Add operation complete | added=%d",
+            added_count
+        )
 
     # =====================================================
     # Remove Selected
@@ -187,24 +216,58 @@ class QueueWidget(QWidget):
     def remove_selected(self):
 
         rows = sorted(
-
-            {index.row() for index in self.table.selectedIndexes()},
-
+            {
+                index.row()
+                for index in self.table.selectedIndexes()
+            },
             reverse=True
-
         )
+
+        if not rows:
+
+            logger.info(
+                "Queue: Remove requested with no selection"
+            )
+
+            return
+
+        removed_count = 0
 
         for row in rows:
 
-            video_id = int(
+            item = self.table.item(row, 0)
 
-                self.table.item(row, 0).text()
+            if item is None:
+                continue
 
+            video_id = int(item.text())
+
+            filename_item = self.table.item(row, 1)
+
+            filename = (
+                filename_item.text()
+                if filename_item
+                else "Unknown"
             )
 
-            self.queue_service.delete_video(video_id)
+            self.queue_service.delete_video(
+                video_id
+            )
+
+            removed_count += 1
+
+            logger.info(
+                "Queue: Removed video '%s' | ID=%s",
+                filename,
+                video_id
+            )
 
         self.load_queue()
+
+        logger.info(
+            "Queue: Remove operation complete | removed=%d",
+            removed_count
+        )
 
     # =====================================================
     # Clear Queue
@@ -212,9 +275,24 @@ class QueueWidget(QWidget):
 
     def clear_queue(self):
 
+        count = self.table.rowCount()
+
+        if count == 0:
+
+            logger.info(
+                "Queue: Clear requested but queue is already empty"
+            )
+
+            return
+
         self.queue_service.clear_queue()
 
         self.load_queue()
+
+        logger.info(
+            "Queue: Cleared %d video(s)",
+            count
+        )
 
     # =====================================================
     # Metadata Dialog
@@ -227,20 +305,25 @@ class QueueWidget(QWidget):
         if row < 0:
             return
 
-        video_id = int(
+        item = self.table.item(row, 0)
 
-            self.table.item(
+        if item is None:
+            return
 
-                row,
+        video_id = int(item.text())
 
-                0
-
-            ).text()
-
+        logger.info(
+            "Queue: Opening metadata editor | ID=%s",
+            video_id
         )
 
         dialog = MetadataDialog(video_id)
 
         if dialog.exec():
+
+            logger.info(
+                "Queue: Metadata updated | ID=%s",
+                video_id
+            )
 
             self.load_queue()

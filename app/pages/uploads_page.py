@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from app.services.queue_service import QueueService
 from app.workers.upload_worker import UploadWorker
+from app.logger.logger import logger
 
 
 class UploadsPage(QWidget):
@@ -105,6 +106,8 @@ class UploadsPage(QWidget):
 
         self.load_videos()
 
+        logger.info("Upload Manager initialized")
+
     def load_videos(self):
 
         self.table.setRowCount(0)
@@ -147,6 +150,11 @@ class UploadsPage(QWidget):
             f"{len(videos)} video(s) ready for upload"
         )
 
+        logger.info(
+            "Uploads: Loaded %d video(s) ready for upload",
+            len(videos)
+        )
+
     def upload_selected(self):
 
         row = self.table.currentRow()
@@ -167,6 +175,19 @@ class UploadsPage(QWidget):
 
         self.pending_uploads = []
 
+        filename_item = self.table.item(row, 1)
+        filename = (
+            filename_item.text()
+            if filename_item
+            else "Unknown"
+        )
+
+        logger.info(
+            "Uploads: Selected upload requested | ID=%s | file=%s",
+            video_id,
+            filename
+        )
+
         self.start_upload(video_id)
 
     def upload_all(self):
@@ -186,6 +207,11 @@ class UploadsPage(QWidget):
         self.pending_uploads = [
             video["id"] for video in videos
         ]
+
+        logger.info(
+            "Uploads: Upload All requested | count=%d",
+            len(self.pending_uploads)
+        )
 
         self.start_next_upload()
 
@@ -217,6 +243,20 @@ class UploadsPage(QWidget):
             return
 
         self.current_video_id = video_id
+
+        filename = "Unknown"
+        row = self.find_row(video_id)
+
+        if row >= 0:
+            filename_item = self.table.item(row, 1)
+            if filename_item:
+                filename = filename_item.text()
+
+        logger.info(
+            "Uploads: Upload started | ID=%s | file=%s",
+            video_id,
+            filename
+        )
 
         self.worker = UploadWorker(video_id)
 
@@ -258,6 +298,12 @@ class UploadsPage(QWidget):
 
         self.status_label.setText(status)
 
+        logger.info(
+            "Uploads: Status changed | ID=%s | status=%s",
+            video_id,
+            status
+        )
+
     def on_progress_changed(self, video_id, progress):
 
         row = self.find_row(video_id)
@@ -276,10 +322,24 @@ class UploadsPage(QWidget):
                 item
             )
 
+        # Log useful progress milestones instead of every progress tick.
+        if progress in (0, 25, 50, 75, 100):
+            logger.info(
+                "Uploads: Progress | ID=%s | progress=%d%%",
+                video_id,
+                progress
+            )
+
     def on_upload_finished(self, video_id, result):
 
         self.status_label.setText(
             f"Uploaded: {result['video_url']}"
+        )
+
+        logger.info(
+            "Uploads: Upload completed | ID=%s | url=%s",
+            video_id,
+            result["video_url"]
         )
 
     def on_upload_error(self, video_id, message):
@@ -294,6 +354,12 @@ class UploadsPage(QWidget):
             "Upload failed"
         )
 
+        logger.error(
+            "Uploads: Upload failed | ID=%s | error=%s",
+            video_id,
+            message
+        )
+
     def on_worker_finished(self):
 
         self.worker = None
@@ -301,11 +367,20 @@ class UploadsPage(QWidget):
 
         if self.pending_uploads:
 
+            logger.info(
+                "Uploads: Current upload finished; %d upload(s) remaining",
+                len(self.pending_uploads)
+            )
+
             self.start_next_upload()
 
         else:
 
             self.set_uploading_state(False)
+
+            logger.info(
+                "Uploads: Upload operation complete"
+            )
 
             self.load_videos()
 

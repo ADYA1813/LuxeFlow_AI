@@ -7,6 +7,7 @@ import json
 
 from app.ai.gemini_client import GeminiClient
 from app.ai.prompt_builder import PromptBuilder
+from app.logger.logger import logger
 
 
 class AIService:
@@ -15,7 +16,12 @@ class AIService:
     """
 
     def __init__(self):
+
         self.provider = GeminiClient()
+
+        logger.info(
+            "AI Service initialized"
+        )
 
     def generate_video_metadata(
         self,
@@ -24,45 +30,116 @@ class AIService:
         tone: str = ""
     ) -> dict:
 
-        prompt = PromptBuilder.build(
-            topic=topic,
-            audience=audience,
-            tone=tone
+        logger.info(
+            "AI: Generation started | topic=%s | audience=%s | tone=%s",
+            topic,
+            audience or "default",
+            tone or "default"
         )
-
-        print("Calling Gemini...")
-
-        response = self.provider.generate_content(prompt)
-
-        print("Gemini finished.")
-
-        text = response["raw"].strip()
-
-        # Remove markdown code fences if Gemini returns them
-        text = text.replace("```json", "")
-        text = text.replace("```", "")
-        text = text.strip()
-
-        print("\n========== CLEANED RESPONSE ==========")
-        print(text)
 
         try:
 
-            data = json.loads(text)
+            # -----------------------------------------
+            # Build Prompt
+            # -----------------------------------------
 
-            return {
-                "title": data.get("title", ""),
-                "description": data.get("description", ""),
-                "hashtags": data.get("hashtags", "")
-            }
+            prompt = PromptBuilder.build(
+                topic=topic,
+                audience=audience,
+                tone=tone
+            )
 
-        except Exception as e:
+            logger.info(
+                "AI: Prompt generated successfully"
+            )
 
-            print("\nJSON PARSE ERROR")
-            print(e)
+            # -----------------------------------------
+            # Call Gemini
+            # -----------------------------------------
 
-            return {
-                "title": "",
-                "description": text,
-                "hashtags": ""
-            }
+            logger.info(
+                "AI: Sending request to Gemini"
+            )
+
+            response = (
+                self.provider
+                .generate_content(prompt)
+            )
+
+            logger.info(
+                "AI: Gemini response received"
+            )
+
+            text = response["raw"].strip()
+
+            # -----------------------------------------
+            # Clean Response
+            # -----------------------------------------
+
+            text = text.replace(
+                "```json",
+                ""
+            )
+
+            text = text.replace(
+                "```",
+                ""
+            )
+
+            text = text.strip()
+
+            # -----------------------------------------
+            # Parse JSON
+            # -----------------------------------------
+
+            try:
+
+                data = json.loads(text)
+
+                hashtags = data.get(
+                    "hashtags",
+                    ""
+                )
+
+                if isinstance(hashtags, list):
+                    hashtags = " ".join(
+                        str(tag)
+                        for tag in hashtags
+                    )
+
+                result = {
+                    "title": data.get(
+                        "title",
+                        ""
+                    ),
+                    "description": data.get(
+                        "description",
+                        ""
+                    ),
+                    "hashtags": hashtags
+                }
+
+                return result
+
+            except json.JSONDecodeError as exc:
+
+                logger.error(
+                    "AI: JSON parsing failed | error=%s",
+                    exc
+                )
+
+                # Preserve existing fallback behavior
+                return {
+                    "title": "",
+                    "description": text,
+                    "hashtags": ""
+                }
+
+        except Exception as exc:
+
+            logger.exception(
+                "AI: Generation failed | error=%s",
+                exc
+            )
+
+            raise
