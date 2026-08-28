@@ -1,16 +1,15 @@
 """
 LuxeFlow AI
-Main Entry Point
+Main Entry Point — luxury web atelier
 """
 
 from app.logger.logger import logger
-from app.ui.main_window import run
+from app.web.server import run
 
 
-def main():
-    logger.info("Application Started")
+def main() -> None:
+    logger.info("LuxeFlow AI web atelier starting")
     run()
-    logger.info("Application Closed")
 
 
 if __name__ == "__main__":

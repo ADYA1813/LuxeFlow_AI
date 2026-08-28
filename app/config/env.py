@@ -5,15 +5,15 @@ Environment validation
 from app.config.settings import settings
 
 
-def validate_environment():
+def gemini_api_key() -> str:
+    try:
+        from app.services.settings_service import SettingsService
 
-    if not settings.GEMINI_API_KEY:
+        stored = SettingsService().get("gemini_api_key", "")
+    except Exception:
+        stored = ""
+    return (stored or settings.GEMINI_API_KEY or "").strip()
 
-        print(
-            "\nWARNING: GEMINI_API_KEY is not configured.\n"
-            "AI generation will be disabled until you add it.\n"
-        )
 
-        return False
-
-    return True
+def validate_environment() -> bool:
+    return bool(gemini_api_key())

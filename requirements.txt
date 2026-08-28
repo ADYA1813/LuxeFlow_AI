@@ -1,13 +1,16 @@
-# Python dependencies for LuxeFlow AI
+# LuxeFlow AI — web atelier
 
-PySide6
-SQLAlchemy
-watchdog
-opencv-python
-Pillow
-python-dotenv
-requests
-google-api-python-client
-google-auth
-google-auth-oauthlib
-google-auth-httplib2
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+aiofiles>=23.2.0
+requests>=2.31.0
+Pillow>=10.0.0
+edge-tts>=6.1.12
+mutagen>=1.47.0
+google-genai>=0.8.0
+google-api-python-client>=2.130.0
+google-auth>=2.29.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0

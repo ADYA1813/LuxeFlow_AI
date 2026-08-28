@@ -1,0 +1,1 @@
+See the root CHANGELOG.md for the v2.0.0 web atelier release.

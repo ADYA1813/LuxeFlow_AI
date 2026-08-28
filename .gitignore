@@ -49,3 +49,11 @@ secrets.json
 
 # Database
 app/database/*.db
+storage/*.db
+storage/*.db-wal
+storage/*.db-shm
+
+# User media
+storage/uploads/
+storage/audio/
+storage/exports/
